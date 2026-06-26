@@ -1,0 +1,53 @@
+services:
+
+  mysql-app:
+    container_name: multimedia-app
+    image: mysql:8.0
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    restart: always
+    ports:
+      - "3308:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: admin
+      MYSQL_USER: multimedia_user
+      MYSQL_PASSWORD: adminbd
+      MYSQL_DATABASE: multimedia_db
+    volumes:
+      - mysql-app-volume:/var/lib/mysql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql
+      - ./database/inserts/inserts-catalogos.sql:/docker-entrypoint-initdb.d/02-inserts-catalogos.sql
+      - ./database/inserts/inserts-tablas.sql:/docker-entrypoint-initdb.d/03-inserts-tablas.sql
+    labels:
+      - "com.multimedia.service=mysql-app"
+      - "com.multimedia.role=database"
+      - "com.multimedia.backup=enabled"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+    restart: always
+    depends_on:
+      mysql-app:
+        condition: service_healthy
+    environment:
+      PORT: 3000
+      DB_HOST: mysql-app
+      DB_PORT: 3306
+      DB_USER: multimedia_user
+      DB_PASSWORD: adminbd
+      DB_NAME: multimedia_db
+      SESSION_SECRET: admin
+    ports:
+      - "3001:3000"
+    volumes:
+      - uploads-volume:/app/uploads
+
+volumes:
+  mysql-app-volume:
+  uploads-volume:

@@ -1,0 +1,37 @@
+{
+  "name": "node01",
+  "version": "1.0.0",
+  "description": "Proyecto Web de la FES Acatlán",
+  "keywords": [
+    "web",
+    "desarrollo",
+    "web",
+    "fes",
+    "acatlan",
+    "unam"
+  ],
+  "license": "ISC",
+  "author": "Jonathan Córdoba",
+  "type": "module",
+  "main": "10-autentificacion.js",
+  "scripts": {
+    "start": "node --watch 10-autentificacion.js",
+    "dev": "concurrently -n api,web -c blue,green \"nodemon 10-autentificacion.js\" \"npm run dev --prefix frontend\"",
+    "build": "npm run build --prefix frontend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "nodemon": "3.1.14"
+  },
+  "dependencies": {
+    "bcrypt": "6.0.0",
+    "dotenv": "17.4.2",
+    "ejs": "5.0.2",
+    "express": "5.2.1",
+    "express-mysql-session": "3.0.3",
+    "express-session": "1.19.0",
+    "multer": "^2.1.1",
+    "mysql2": "3.22.3",
+    "zod": "4.4.3"
+  }
+}
